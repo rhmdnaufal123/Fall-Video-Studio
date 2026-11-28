@@ -135,6 +135,34 @@ const s2 = await previewStats();
 check("Preview shows imported video frame", !!s2 && s2.nonBlack > 400, JSON.stringify(s2));
 await page.screenshot({ path: join(out, "editor.png") });
 
+// 8b. Flexible layers: drag a video clip onto the Music track; it must still render.
+{
+  const clip = page.locator(".clip.k-video").first();
+  const box = await clip.boundingBox();
+  const musicIdx = await page.evaluate(() => window.__fvs.store.project.tracks.findIndex((t) => t.name === "Music"));
+  const musicRow = await page.locator(".th-row").nth(musicIdx).boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, musicRow.y + musicRow.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(600);
+  const onMusic = await page.evaluate(() => {
+    const s = window.__fvs.store.project;
+    const music = s.tracks.find((t) => t.name === "Music");
+    return Object.values(s.clips).some((c) => c.kind === "video" && c.trackId === music.id);
+  });
+  check("Video clip can be placed on the Music track", onMusic);
+  await page.mouse.click(ruler.x + 40, ruler.y + 8);
+  await page.waitForTimeout(1200);
+  const s3 = await previewStats();
+  check("Clip on a non-video track still renders", !!s3 && s3.nonBlack > 400, JSON.stringify(s3));
+  await page.locator(".th-row").nth(musicIdx).locator(".swatch").click();
+  await page.getByRole("menuitem", { name: "Layer", exact: true }).click();
+  await page.waitForTimeout(300);
+  const relabeled = await page.evaluate(() => window.__fvs.store.project.tracks.some((t) => t.type === "layer" && t.name === "Layer"));
+  check("Track label/colour can be changed", relabeled);
+}
+
 // 9. Export MP4 (480p) and WebM
 for (const fmt of ["mp4", "webm"]) {
   await page.click("button:has-text('Export')");

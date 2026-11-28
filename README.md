@@ -8,7 +8,7 @@ Editor video profesional berbasis web dengan asisten AI, dibangun di atas **Spac
 
 | Area | Isi |
 | --- | --- |
-| Timeline | Multi-track (video, overlay, image, text, animation, adjustment, music, SFX, voice-over), split/trim/ripple/duplicate/move antar-track, snap, magnetic, multi-select + marquee, grup, compound clip, freeze frame, lock/hide/mute/solo, zoom (Ctrl+scroll / pinch), marker, waveform, filmstrip, keyframe |
+| Timeline | Multi-track dengan **layer fleksibel** (klip apa pun boleh di track mana pun; tipe track hanya label/warna yang bisa diganti), split/trim/ripple/duplicate/move antar-track, snap, magnetic, multi-select + marquee, grup, compound clip, freeze frame, lock/hide/mute/solo, zoom (Ctrl+scroll / pinch), marker, waveform, filmstrip, keyframe |
 | Render | Compositor **WebGL2** yang sama untuk preview dan ekspor: 13 blend mode, transform/crop/flip/mask, chroma key, color grading, LUT 3D, efek & transisi GPU |
 | Preset | **120 transisi**, **107 efek**, **91 animasi teks**, **55 template teks**, **58 preset gerak**, **51 efek audio**, **30 template video**, **33 preset warna**, **32 latar belakang**, **43 SFX + 15 musik** hasil sintesis (bebas lisensi), **51 Google Fonts** |
 | Teks | Animasi per huruf/kata/baris (in/out/loop), gradient, stroke, shadow, glow, blur, kotak latar, efek 3D, subtitle karaoke / highlight kata |

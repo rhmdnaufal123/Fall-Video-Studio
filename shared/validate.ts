@@ -20,7 +20,7 @@ export const LIMITS = {
 };
 
 const ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
-const TRACK_TYPES = ["video", "overlay", "image", "text", "animation", "music", "sfx", "voice", "adjustment"];
+const TRACK_TYPES = ["layer", "video", "overlay", "image", "text", "animation", "music", "sfx", "voice", "adjustment"];
 const CLIP_KINDS = ["video", "image", "audio", "text", "shape", "background", "adjustment"];
 const ASSET_TYPES = ["video", "image", "audio", "font", "lut"];
 

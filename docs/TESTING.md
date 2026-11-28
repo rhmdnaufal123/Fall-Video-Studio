@@ -10,6 +10,6 @@
 
 E2E scripts read the private `sf dev` URL from the local dev credential file and generate media fixtures with `ffmpeg` on first run (`node e2e/run-e2e.ts [port] [fixturesDir]`).
 
-Last results in development: unit 15/15, GPU self-test 0 errors, E2E 17/17, advanced E2E 16/16 (Chromium, Linux).
+Last results in development: unit 15/15, GPU self-test 0 errors, E2E 20/20 (incl. flexible layers: video on a Music track renders, track relabel), advanced E2E 16/16 (Chromium, Linux).
 
 Not covered automatically: live calls to Claude, Deepgram/OpenAI, Pexels/Pixabay/Unsplash/Freesound (need keys), Safari/Firefox, real touch hardware.

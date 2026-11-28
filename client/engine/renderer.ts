@@ -3,7 +3,7 @@
 import { ease, fadeEnvelope, propAt } from "../../shared/animation";
 import {
   type AssetRef, type Clip, type ColorGrade, type Project, type Track, type TransitionInstance,
-  BLEND_MODES, clipEnd, isNeutralGrade, isVisualTrack,
+  BLEND_MODES, clipEnd, isNeutralGrade,
 } from "../../shared/model";
 import { motionAt } from "../../shared/presets/motion";
 import { EFFECT_MAP } from "../../shared/presets/effects";
@@ -216,7 +216,8 @@ export class Renderer {
 
   private compositeTracks(p: Project, tracks: Track[], clips: Clip[], t: number, scale: number, W: number, H: number, acc: Target): Target {
     const gpu = this.gpu;
-    const visual = tracks.filter((tr) => isVisualTrack(tr.type) && !tr.hidden);
+    // Every track is a layer: track type is only a label. Audio clips are skipped per clip.
+    const visual = tracks.filter((tr) => !tr.hidden);
     const trActive = activeTransitions(p, t);
     // Bottom of the track list composites first.
     for (let ti = visual.length - 1; ti >= 0; ti--) {

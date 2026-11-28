@@ -408,13 +408,13 @@ export function removeTransition(p: Project, id: string): Project {
   return touch({ ...p, transitions: p.transitions.filter((t) => t.id !== id) });
 }
 
-/** Adds a transition between every adjacent pair on visual tracks. */
+/** Adds a transition between every pair of touching visual clips, on any track. */
 export function applyTransitionToAllCuts(p: Project, type: string, duration = 0.8): Project {
   let next = p;
   for (const track of p.tracks) {
-    if (!isVisualTrack(track.type)) continue;
     const list = clipsOnTrack(p, track.id);
     for (let i = 0; i < list.length - 1; i++) {
+      if (list[i].kind === "audio" || list[i + 1].kind === "audio") continue;
       if (Math.abs(list[i + 1].start - clipEnd(list[i])) <= 0.05) next = setTransition(next, list[i].id, list[i + 1].id, type, duration);
     }
   }

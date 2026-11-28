@@ -2,7 +2,7 @@
 import { addAsset, addTrack, applyTransitionToAllCuts, findFreeStart, insertClip, nextAdjacent, setTransition, updateClips } from "../../shared/edits";
 import {
   type AssetRef, type Clip, type Project, type TrackType, clipEnd, clipsOnTrack, createClip, createProject, createTextData,
-  defaultTransform, isVisualTrack, uid,
+  defaultTransform, uid,
 } from "../../shared/model";
 import { BACKGROUND_MAP, COLOR_PRESETS, applyColorPreset } from "../../shared/presets/color-backgrounds";
 import { EFFECT_MAP, defaultEffectParams } from "../../shared/presets/effects";
@@ -262,14 +262,9 @@ export function addAssetToTimeline(assetId: string, opts: { at?: number; trackId
     p = r.project;
     trackId = r.trackId;
   }
-  const track = p.tracks.find((t) => t.id === trackId)!;
+  // Tracks are generic layers: the chosen track is used whatever its type label.
   const duration = asset.type === "image" ? 5 : Math.max(0.1, asset.duration);
   const kind = asset.type === "audio" ? "audio" : asset.type === "image" ? "image" : "video";
-  if ((kind === "audio") === isVisualTrack(track.type)) {
-    const r = trackFor(p, kind === "audio" ? "music" : "video");
-    p = r.project;
-    trackId = r.trackId;
-  }
   const at = opts.at ?? (clipsOnTrack(p, trackId).reduce((m, c) => Math.max(m, clipEnd(c)), 0));
   const clip = createClip({ trackId, kind, assetId, start: findFreeStart(p, trackId, at, duration), duration, name: asset.name });
   store.commit(insertClip(p, clip));

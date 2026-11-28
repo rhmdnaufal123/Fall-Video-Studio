@@ -8,7 +8,7 @@ Legend: ✅ implemented and exercised by tests or manual verification · 🟡 im
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| Multi-track timeline (video, overlay, image, text, animation, adjustment, music, SFX, voice) | ✅ E | Add/remove/rename/reorder tracks |
+| Multi-track timeline with flexible layers | ✅ E | Any clip (video, image, text, shape, audio…) can go on any track. Track type (Layer, Video, Overlay, Text, Music, SFX, Voice, …) is only a label/colour and default destination for new media; change it from the track's colour bar, which also moves the layer up/down. Every track has hide (visuals), mute and solo (audio) |
 | Drag & drop (asset → timeline, files → timeline, transition → cut) | ✅ E | HTML5 DnD on desktop; on touch devices use the + buttons |
 | Split, trim, ripple delete, duplicate, move (incl. across tracks) | ✅ U E | Frame-snapped |
 | Snap (playhead, clip edges, markers) & magnetic main track | ✅ U | |

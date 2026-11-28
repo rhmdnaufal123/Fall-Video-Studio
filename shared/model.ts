@@ -6,7 +6,12 @@
 export const PROJECT_FORMAT = "fall-video-studio/project";
 export const PROJECT_FORMAT_VERSION = 1;
 
+/**
+ * Track type is only a label (name, colour, default routing for new media).
+ * Tracks are generic layers: any clip kind can live on any track.
+ */
 export type TrackType =
+  | "layer"
   | "video"
   | "overlay"
   | "image"
@@ -17,9 +22,11 @@ export type TrackType =
   | "voice"
   | "adjustment";
 
-export const VISUAL_TRACK_TYPES: TrackType[] = ["video", "overlay", "image", "text", "animation", "adjustment"];
+export const TRACK_TYPES: TrackType[] = ["layer", "video", "overlay", "image", "text", "animation", "adjustment", "music", "sfx", "voice"];
+export const VISUAL_TRACK_TYPES: TrackType[] = ["layer", "video", "overlay", "image", "text", "animation", "adjustment"];
 export const AUDIO_TRACK_TYPES: TrackType[] = ["music", "sfx", "voice"];
 
+/** Whether a track type is meant for visuals by default (layout hint only, not a restriction). */
 export function isVisualTrack(type: TrackType): boolean {
   return VISUAL_TRACK_TYPES.includes(type);
 }
@@ -523,7 +530,7 @@ export function defaultTransitionParams(): TransitionParams {
 
 export function createTrack(type: TrackType, name?: string): Track {
   const labels: Record<TrackType, string> = {
-    video: "Video", overlay: "Overlay", image: "Image", text: "Text", animation: "Animation",
+    layer: "Layer", video: "Video", overlay: "Overlay", image: "Image", text: "Text", animation: "Animation",
     music: "Music", sfx: "Sound FX", voice: "Voice Over", adjustment: "Adjustment",
   };
   return {

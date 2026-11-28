@@ -4,11 +4,11 @@ import {
   Volume2, VolumeX, ZoomIn, ZoomOut, Headphones, Layers,
 } from "lucide-preact";
 import {
-  type Clip, type Project, type Track, type TrackType, clipEnd, clipsOnTrack, formatTimecode, isVisualTrack, projectDuration, snapToFrame, uid,
+  type Clip, type Project, type Track, type TrackType, TRACK_TYPES, clipEnd, clipsOnTrack, createTrack, formatTimecode, projectDuration, snapToFrame, uid,
 } from "../../shared/model";
 import {
   addTrack, closeGaps, duplicateClips, expandGroups, freezeFrame, groupClips, makeCompound, breakCompound, moveClips, removeClips, removeTrack,
-  rippleDelete, setTransition, snapTime, splitAt, trimClip, ungroupClips, updateTrack,
+  moveTrack, rippleDelete, setTransition, snapTime, splitAt, trimClip, ungroupClips, updateTrack,
 } from "../../shared/edits";
 import { getTransition } from "../../shared/presets/transitions";
 import { peaks } from "../engine/audio/analysis";
@@ -18,7 +18,9 @@ import { t } from "./i18n";
 import { Btn } from "./primitives";
 
 const RULER_H = 26;
-const TRACK_COLORS: Record<TrackType, string> = { video: "var(--v)", overlay: "var(--vi)", image: "var(--vi)", text: "var(--tx)", animation: "var(--anim)", adjustment: "var(--adj)", music: "var(--au)", sfx: "var(--sfx)", voice: "var(--vo)" };
+const TRACK_COLORS: Record<TrackType, string> = { layer: "var(--accent)", video: "var(--v)", overlay: "var(--vi)", image: "var(--vi)", text: "var(--tx)", animation: "var(--anim)", adjustment: "var(--adj)", music: "var(--au)", sfx: "var(--sfx)", voice: "var(--vo)" };
+
+const defaultName = (ty: TrackType) => createTrack(ty).name;
 
 function kindClass(c: Clip, track?: Track): string {
   if (c.kind === "audio") return track?.type === "sfx" ? "k-sfx" : track?.type === "voice" ? "k-voice" : "k-audio";
@@ -90,6 +92,15 @@ export function Timeline() {
   const [marquee, setMarquee] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
   const [snapLine, setSnapLine] = useState<number | null>(null);
   const [dropTrack, setDropTrack] = useState<string | null>(null);
+  const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  const typeMenu = menu?.id ?? null;
+  const setTypeMenu = (v: null) => setMenu(v);
+  useEffect(() => {
+    if (!typeMenu) return;
+    const close = () => setTypeMenu(null);
+    window.addEventListener("pointerdown", close);
+    return () => window.removeEventListener("pointerdown", close);
+  }, [typeMenu]);
   const drag = useRef<Drag | null>(null);
   const fps = project.settings.fps;
   const duration = projectDuration(project);
@@ -210,7 +221,8 @@ export function Timeline() {
       if (d.ids.length === 1) {
         const tr = yToTrack(e.clientY);
         const cur = d.base.tracks.find((x) => x.id === lead.trackId)!;
-        if (tr && !tr.locked && isVisualTrack(tr.type) === isVisualTrack(cur.type)) target = tr.id;
+        // Any unlocked track accepts any clip: track type is only a label.
+        if (tr && !tr.locked && tr.id !== cur.id) target = tr.id;
       }
       const next = moveClips(d.base, d.ids, ns - lead.start, target);
       if (next !== d.base || Math.abs(ns - lead.start) < 1e-9) store.commit(next);
@@ -366,7 +378,7 @@ export function Timeline() {
         <Btn sm title="Zoom to fit" onClick={() => store.set({ zoom: Math.max(4, Math.min(600, (view.width - 40) / Math.max(1, duration))) })}>Fit</Btn>
         <select class="input" style={{ width: "112px", height: "26px" }} value="" onChange={(e) => { const v = (e.currentTarget as HTMLSelectElement).value as TrackType; if (v) addTrackOf(v); (e.currentTarget as HTMLSelectElement).value = ""; }} aria-label={t("Add track")}>
           <option value="">+ {t("Add track")}</option>
-          {(["video", "overlay", "image", "text", "animation", "adjustment", "music", "sfx", "voice"] as TrackType[]).map((ty) => <option value={ty}>{ty[0].toUpperCase() + ty.slice(1)}</option>)}
+          {TRACK_TYPES.map((ty) => <option value={ty}>{defaultName(ty)}</option>)}
         </select>
       </div>
       <div class="tl-body">
@@ -374,18 +386,29 @@ export function Timeline() {
           <div class="ruler-pad"><span class="small muted">{project.tracks.length} tracks</span></div>
           {project.tracks.map((tr, i) => (
             <div class="th-row" style={{ height: `${tr.height}px` }}>
-              <i class="swatch" style={{ background: TRACK_COLORS[tr.type] }} />
+              <button type="button" class="swatch" style={{ background: TRACK_COLORS[tr.type] }} title={`Track type: ${tr.type} — click to change label/colour or reorder`} aria-label="Track options" onClick={(e) => { e.stopPropagation(); const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); setMenu(typeMenu === tr.id ? null : { id: tr.id, x: r.right + 4, y: Math.min(r.top, window.innerHeight - 380) }); }} />
+              {typeMenu === tr.id && (
+                <div class="track-menu" role="menu" style={{ left: `${menu!.x}px`, top: `${Math.max(8, menu!.y)}px` }} onPointerDown={(e) => e.stopPropagation()}>
+                  <div class="tiny muted" style={{ padding: "4px 8px" }}>Label / colour (any clip can go on any track)</div>
+                  {TRACK_TYPES.map((ty) => (
+                    <button type="button" role="menuitem" class={ty === tr.type ? "on" : ""} onClick={() => { store.commit(updateTrack(project, tr.id, { type: ty, name: tr.name === defaultName(tr.type) ? defaultName(ty) : tr.name })); setTypeMenu(null); }}>
+                      <i style={{ background: TRACK_COLORS[ty] }} />{defaultName(ty)}
+                    </button>
+                  ))}
+                  <hr />
+                  <button type="button" role="menuitem" disabled={i === 0} onClick={() => { store.commit(moveTrack(project, tr.id, i - 1)); setTypeMenu(null); }}>↑ Move layer up</button>
+                  <button type="button" role="menuitem" disabled={i === project.tracks.length - 1} onClick={() => { store.commit(moveTrack(project, tr.id, i + 1)); setTypeMenu(null); }}>↓ Move layer down</button>
+                </div>
+              )}
               <input class="tname" value={tr.name} aria-label="Track name" onChange={(e) => store.commit(updateTrack(project, tr.id, { name: (e.currentTarget as HTMLInputElement).value.slice(0, 40) }))} />
               <Btn icon sm variant="ghost" title={tr.locked ? "Unlock track" : "Lock track"} onClick={() => store.commit(updateTrack(project, tr.id, { locked: !tr.locked }))}>{tr.locked ? <Lock size={12} /> : <Unlock size={12} />}</Btn>
-              {isVisualTrack(tr.type)
-                ? <Btn icon sm variant="ghost" title={tr.hidden ? "Show track" : "Hide track"} onClick={() => store.commit(updateTrack(project, tr.id, { hidden: !tr.hidden }))}>{tr.hidden ? <EyeOff size={12} /> : <Eye size={12} />}</Btn>
-                : <Btn icon sm variant="ghost" active={tr.solo} title="Solo" class="hide-sm" onClick={() => store.commit(updateTrack(project, tr.id, { solo: !tr.solo }))}><Headphones size={12} /></Btn>}
-              {(tr.type === "video" || !isVisualTrack(tr.type)) && <Btn icon sm variant="ghost" title={tr.muted ? "Unmute" : "Mute"} onClick={() => store.commit(updateTrack(project, tr.id, { muted: !tr.muted }))}>{tr.muted ? <VolumeX size={12} /> : <Volume2 size={12} />}</Btn>}
+              <Btn icon sm variant="ghost" title={tr.hidden ? "Show track (visuals)" : "Hide track (visuals)"} onClick={() => store.commit(updateTrack(project, tr.id, { hidden: !tr.hidden }))}>{tr.hidden ? <EyeOff size={12} /> : <Eye size={12} />}</Btn>
+              <Btn icon sm variant="ghost" title={tr.muted ? "Unmute track (audio)" : "Mute track (audio)"} onClick={() => store.commit(updateTrack(project, tr.id, { muted: !tr.muted }))}>{tr.muted ? <VolumeX size={12} /> : <Volume2 size={12} />}</Btn>
+              <Btn icon sm variant="ghost" active={tr.solo} title="Solo audio" class="hide-sm" onClick={() => store.commit(updateTrack(project, tr.id, { solo: !tr.solo }))}><Headphones size={12} /></Btn>
               <Btn icon sm variant="ghost" class="hide-sm" title="Delete track" onClick={() => { if (clipsOnTrack(project, tr.id).length === 0 || confirm(`Delete track "${tr.name}" and its clips?`)) store.commit(removeTrack(project, tr.id)); }}><Trash2 size={11} /></Btn>
-              {i === 0 ? null : null}
             </div>
           ))}
-          <div style={{ padding: "6px" }}><Btn sm full variant="ghost" onClick={() => addTrackOf("video")}><Plus size={12} />{t("Add track")}</Btn></div>
+          <div style={{ padding: "6px" }}><Btn sm full variant="ghost" onClick={() => store.commit(addTrack(project, "layer", 0).project)}><Plus size={12} />{t("Add track")}</Btn></div>
         </div>
         <div class="tl-scroll" ref={scrollRef} onDragOver={onDragOver} onDragLeave={() => setDropTrack(null)} onDrop={onDrop}
           onPointerDown={(e) => { if (e.button !== 0) return; if (e.pointerType === "mouse") startDrag(e, { kind: "marquee", ids: [], originT: 0 }); else { store.set({ selection: [] }); seek(xToT(e.clientX)); } }}

@@ -98,7 +98,13 @@ textarea.input { height: auto; padding: 7px 8px; resize: vertical; line-height: 
 .tl-heads .ruler-pad { height: 26px; border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 6px; gap: 4px; }
 .th-row { display: flex; align-items: center; gap: 2px; padding: 0 4px 0 8px; border-bottom: 1px solid var(--line); position: relative; }
 .th-row .tname { flex: 1; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: transparent; border: 0; padding: 2px; min-width: 0; }
-.th-row .swatch { width: 3px; position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 2px; }
+.th-row .swatch { width: 6px; position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 2px; border: 0; padding: 0; cursor: pointer; }
+.th-row .swatch:hover { width: 9px; }
+.track-menu { position: fixed; z-index: 60; background: var(--panel3); border: 1px solid var(--line2); border-radius: 8px; padding: 4px; min-width: 190px; box-shadow: 0 12px 30px rgba(0,0,0,.5); display: flex; flex-direction: column; }
+.track-menu button { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 6px 8px; border-radius: 5px; font-size: 12px; text-align: left; cursor: pointer; }
+.track-menu button:hover { background: var(--panel2); } .track-menu button.on { color: #ffb08a; } .track-menu button:disabled { opacity: .4; cursor: default; }
+.track-menu button i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.track-menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100%; }
 .th-row .btn { height: 22px; width: 22px; }
 .tl-scroll { overflow: auto; position: relative; touch-action: none; }
 .ruler { position: sticky; top: 0; height: 26px; background: #13151a; border-bottom: 1px solid var(--line); z-index: 5; cursor: pointer; }

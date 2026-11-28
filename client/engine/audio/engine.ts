@@ -1,7 +1,7 @@
 // Audio engine. One scheduling routine builds the same node graph in a live
 // AudioContext (preview) and an OfflineAudioContext (export/mixdown).
 import { evalKeyframes, fadeEnvelope } from "../../../shared/animation";
-import { type AssetRef, type Clip, type Project, clipEnd, isVisualTrack, projectDuration } from "../../../shared/model";
+import { type AssetRef, type Clip, type Project, clipEnd, projectDuration } from "../../../shared/model";
 import { buildChain } from "./fx";
 import { loadWorklets } from "./worklets";
 import { rmsEnvelope } from "./analysis";
@@ -266,6 +266,5 @@ export class AudioEngine {
 export function clipHasAudio(p: Project, c: Clip): boolean {
   const a = c.assetId ? p.assets[c.assetId] : undefined;
   if (!a) return false;
-  const track = p.tracks.find((t) => t.id === c.trackId);
-  return c.kind === "audio" || (c.kind === "video" && a.hasAudio && !!track && isVisualTrack(track.type));
+  return c.kind === "audio" || (c.kind === "video" && a.hasAudio && c.freezeAt === undefined);
 }

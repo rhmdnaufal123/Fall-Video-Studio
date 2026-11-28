@@ -13,7 +13,7 @@ On phones, the bottom tab bar switches between **Assets**, **Preview** and **Ins
 ## Typical workflow
 
 1. **Import**: Media → *Import media*, or drop files on the panel or the timeline.
-2. **Arrange**: double-click or drag assets onto tracks. Move with drag, trim with clip edges, split with **S** (or razor tool **C**).
+2. **Arrange**: double-click or drag assets onto tracks. Move with drag (to any track — tracks are generic layers; higher tracks are drawn on top), trim with clip edges, split with **S** (or razor tool **C**). Click a track's colour bar to change its label/colour or move it up/down.
 3. **Transitions**: select a clip that touches the next one and click a transition, drag a transition onto a cut, or use *All* to apply to every cut.
 4. **Effects / colour**: select clips and click an effect, or click with nothing selected to create an adjustment layer. Grade in the Color tab.
 5. **Text**: Text → template or *+ Text*; style and animate in the Text tab.

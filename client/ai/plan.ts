@@ -2,7 +2,7 @@
 // Bahasa Indonesia) and the executor that turns a plan into a new project.
 // The UI always previews the plan and asks for approval before committing.
 import { applyTransitionToAllCuts, closeGaps, findFreeStart, insertClip, setClipSpeed, splitAt, updateClips } from "../../shared/edits";
-import { type Clip, type Project, clipEnd, clipsOnTrack, createClip, isVisualTrack, projectDuration } from "../../shared/model";
+import { type Clip, type Project, clipEnd, clipsOnTrack, createClip, projectDuration } from "../../shared/model";
 import { COLOR_PRESETS, applyColorPreset } from "../../shared/presets/color-backgrounds";
 import { EFFECT_MAP, defaultEffectParams } from "../../shared/presets/effects";
 import { MOTION_PRESETS } from "../../shared/presets/motion";
@@ -142,9 +142,8 @@ export function sanitizePlan(raw: unknown): EditPlan {
 }
 
 function targets(p: Project, op: PlanOp, selection: string[]): string[] {
-  const visualTracks = new Set(p.tracks.filter((t) => isVisualTrack(t.type)).map((t) => t.id));
   const all = Object.values(p.clips).sort((a, b) => a.start - b.start);
-  const visual = all.filter((c) => visualTracks.has(c.trackId) && c.kind !== "adjustment");
+  const visual = all.filter((c) => c.kind !== "audio" && c.kind !== "adjustment");
   switch (op.target) {
     case "selected": return selection.length ? selection : visual.map((c) => c.id);
     case "video": return visual.filter((c) => c.kind === "video" || c.kind === "image" || c.kind === "background").map((c) => c.id);

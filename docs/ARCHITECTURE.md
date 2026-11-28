@@ -28,7 +28,7 @@
 
 ## Rendering pipeline (`client/engine/renderer.ts`)
 
-For time `t`, visual tracks are composited bottom-up into a premultiplied RGBA accumulator:
+For time `t`, every non-hidden track is composited bottom-up (track order = layer order; the track type is only a label) into a premultiplied RGBA accumulator; audio clips are skipped by the renderer and played by the audio engine whatever track they are on:
 
 1. **Source** → texture: `<video>` frame, decoded image, text canvas (`text.ts`), shape canvas (`shapes.ts`), procedural background shader, or a nested compound composite.
 2. **Processing chain** at display resolution: chroma key → effect passes (one GLSL program per effect shader, parameters in a uniform array) → keyframed blur → colour grade (exposure/tone/WB/saturation/wheels/curves via 256×1 LUT/3D LUT/vignette).

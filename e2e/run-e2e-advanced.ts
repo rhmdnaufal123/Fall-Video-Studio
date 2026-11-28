@@ -1,6 +1,6 @@
 // Advanced end-to-end checks: extra export formats, AI planner, text-to-video,
 // sound library, keyframes, cross-device cloud open and conflict detection.
-// Usage: node e2e/run-e2e-advanced.mjs [port] [fixturesDir]   (sf dev must be running)
+// Usage: node e2e/run-e2e-advanced.ts [port] [fixturesDir]   (sf dev must be running)
 import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";

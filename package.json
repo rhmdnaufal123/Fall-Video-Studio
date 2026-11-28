@@ -3,14 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "FALL VIDEO STUDIO — AI-powered browser video editor on Spacefast Zero",
+  "description": "FALL VIDEO STUDIO \u2014 AI-powered browser video editor on Spacefast Zero",
   "scripts": {
-    "dev": "sf dev --port 4173 --state-backend sqlite",
-    "build": "sf build",
-    "publish": "sf publish",
+    "dev": "sf dev --port 4173",
+    "dev:persist": "sf dev --port 4173 --state-backend sqlite",
+    "zero:build": "sf build",
+    "deploy": "sf publish",
     "typecheck": "tsc --noEmit -p .",
-    "test": "node scripts/run-unit-tests.mjs",
-    "e2e": "node e2e/run-e2e.mjs"
+    "test": "node scripts/run-unit-tests.ts",
+    "test:gpu": "node e2e/run-gpu-selftest.ts",
+    "e2e": "node e2e/run-e2e.ts",
+    "e2e:advanced": "node e2e/run-e2e-advanced.ts"
   },
   "dependencies": {
     "@breezystack/lamejs": "1.2.7",

@@ -1,5 +1,5 @@
 // End-to-end test of FALL VIDEO STUDIO against a running `sf dev` server.
-// Usage: npm run dev   (in another terminal)   then   node e2e/run-e2e.mjs [port] [fixturesDir]
+// Usage: npm run dev   (in another terminal)   then   node e2e/run-e2e.ts [port] [fixturesDir]
 // Requires Playwright + Chromium and (for fixtures) ffmpeg.
 import { createRequire } from "node:module";
 import { execSync } from "node:child_process";

@@ -1,0 +1,18 @@
+import { build } from "esbuild";
+import { writeFileSync, mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+const require = createRequire(import.meta.url);
+const out = join(process.cwd(), "node_modules", ".fvs-e2e");
+mkdirSync(out, { recursive: true });
+await build({ entryPoints: ["e2e/gpu-selftest.ts"], bundle: true, outfile: join(out, "selftest.js"), format: "iife", jsx: "automatic", jsxImportSource: "preact", logLevel: "warning" });
+writeFileSync(join(out, "selftest.html"), `<!doctype html><html><body><script src="selftest.js"></script></body></html>`);
+const { chromium } = require("playwright");
+const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const p = await b.newPage();
+p.on("pageerror", (e) => console.log("pageerror", e.message));
+await p.goto("file://" + join(out, "selftest.html"));
+const r = await p.evaluate(() => window.runSelfTest());
+console.log(JSON.stringify(r, null, 1).slice(0, 4000));
+await b.close();
+process.exit(r.errors.length ? 1 : 0);

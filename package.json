@@ -1,0 +1,27 @@
+{
+  "name": "fall-video-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FALL VIDEO STUDIO — AI-powered browser video editor on Spacefast Zero",
+  "scripts": {
+    "dev": "sf dev --port 4173 --state-backend sqlite",
+    "build": "sf build",
+    "publish": "sf publish",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node scripts/run-unit-tests.mjs",
+    "e2e": "node e2e/run-e2e.mjs"
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "1.2.7",
+    "@spacefast/zero": "0.10.0",
+    "gifenc": "1.0.3",
+    "mp4-muxer": "5.2.2",
+    "preact": "10.29.8",
+    "webm-muxer": "5.1.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "^6.0.3"
+  }
+}

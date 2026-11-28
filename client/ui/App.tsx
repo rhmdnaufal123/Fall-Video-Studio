@@ -134,6 +134,9 @@ function ShareResolver() {
   return null;
 }
 
+// Exposed for automated tests and debugging from the browser console.
+(window as unknown as { __fvs: unknown }).__fvs = { store };
+
 export function App() {
   injectStyles();
   const dialog = useStore((s) => s.dialog);

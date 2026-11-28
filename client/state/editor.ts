@@ -71,6 +71,11 @@ let syncing = false;
 /** Saves to the cloud now. Handles offline mode and conflicts. */
 export async function syncNow(opts: { quiet?: boolean; force?: boolean; label?: string } = {}): Promise<void> {
   if (syncing) { scheduleCloudSync(3000); return; }
+  // While a conflict is unresolved only an explicit user choice may write to the cloud.
+  if (store.get().cloudStatus === "conflict" && !opts.force) {
+    if (!opts.quiet) store.set({ dialog: "conflict" });
+    return;
+  }
   if (!cloudApi.ready) { store.set({ cloudStatus: "local-only", cloudMessage: "Cloud not connected" }); return; }
   if (!navigator.onLine) { store.set({ cloudStatus: "offline", cloudMessage: "Offline — changes are queued and will sync when you reconnect." }); return; }
   syncing = true;
@@ -86,7 +91,12 @@ export async function syncNow(opts: { quiet?: boolean; force?: boolean; label?: 
     // Media and the normalised index sync in the background.
     void (async () => {
       try {
-        const uploaded = await uploadMedia(store.project, res.cloudId, (id, f) => store.set({ uploads: { ...store.get().uploads, [id]: f } }));
+        const uploaded = await uploadMedia(store.project, res.cloudId, (id, f) => store.set({ uploads: { ...store.get().uploads, [id]: f } }), async (id, parts, partSize) => {
+          const cur = store.project;
+          if (!cur.assets[id]) return;
+          store.set({ project: { ...cur, assets: { ...cur.assets, [id]: { ...cur.assets[id], cloud: { parts, partSize, complete: false } } } } });
+          await saveLocal(store.project);
+        });
         if (Object.keys(uploaded).length) {
           const cur = store.project;
           const assets = { ...cur.assets };

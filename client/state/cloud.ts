@@ -139,7 +139,10 @@ export async function loadFromCloud(cloudId: string, snapshotId: string, shareTo
 }
 
 /** Uploads media not yet in the cloud. Returns assets updated with storage parts. */
-export async function uploadMedia(p: Project, cloudId: string, onProgress: (assetId: string, f: number) => void): Promise<Record<string, { parts: string[]; partSize: number }>> {
+export async function uploadMedia(
+  p: Project, cloudId: string, onProgress: (assetId: string, f: number) => void,
+  onPart?: (assetId: string, parts: string[], partSize: number) => Promise<void> | void,
+): Promise<Record<string, { parts: string[]; partSize: number }>> {
   const a = api();
   const done: Record<string, { parts: string[]; partSize: number }> = {};
   const assets = Object.values(p.assets).filter((x) => !x.cloud?.complete && x.source !== "generated").sort((x, y) => x.size - y.size);
@@ -156,6 +159,8 @@ export async function uploadMedia(p: Project, cloudId: string, onProgress: (asse
         parts.push(obj.id);
         offset += slice.size;
         onProgress(asset.id, offset / blob.size);
+        // Persist progress so an interrupted upload resumes from the next part.
+        await onPart?.(asset.id, [...parts], size);
       } catch (e) {
         // Storage may enforce a smaller per-object size (local dev: 1 MiB): retry with smaller parts.
         if (size > 900 * 1024 && parts.length === 0) { size = 900 * 1024; partSize = size; continue; }
